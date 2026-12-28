@@ -41,9 +41,11 @@ func (enc *ZRLEEncoding) Write(c Conn, rect *Rectangle) error {
 }
 
 func IsCPixelSpecific(pf *PixelFormat) bool {
-	significant := int(pf.RedMax<<pf.RedShift | pf.GreenMax<<pf.GreenShift | pf.BlueMax<<pf.BlueShift)
+	significant := uint32(pf.RedMax)<<pf.RedShift |
+		uint32(pf.GreenMax)<<pf.GreenShift |
+		uint32(pf.BlueMax)<<pf.BlueShift
 
-	if pf.Depth <= 24 && 32 == pf.BPP && ((significant&0x00ff000000) == 0 || (significant&0x000000ff) == 0) {
+	if pf.Depth <= 24 && 32 == pf.BPP && ((significant&0xff000000) == 0 || (significant&0x000000ff) == 0) {
 		return true
 	}
 	return false
